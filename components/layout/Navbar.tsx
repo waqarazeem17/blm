@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
 import { useLenis } from "@/components/providers/LenisProvider";
 import Button from "@/components/ui/Button";
-import { brand, navLinks } from "@/lib/content";
+import Logo from "@/components/ui/Logo";
+import { navLinks } from "@/lib/content";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -49,20 +50,15 @@ export default function Navbar() {
         aria-label="Main"
         className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
       >
-        <Link
-          href="/"
-          className="font-display text-sm font-bold tracking-[0.18em] whitespace-nowrap"
-        >
-          {brand.name}
-        </Link>
+        <Logo />
 
-        <ul className="hidden items-center gap-7 lg:flex">
+        <ul className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => (
             <li key={link.target}>
               <Link
                 href={`/${link.target}`}
                 onClick={(e) => handleAnchor(e, link.target)}
-                className="text-sm text-muted transition-colors hover:text-text"
+                className="link-underline text-sm text-muted transition-colors hover:text-text"
               >
                 {link.label}
               </Link>

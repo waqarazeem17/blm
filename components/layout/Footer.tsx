@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -20,9 +21,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <p className="font-display text-sm font-bold tracking-[0.18em]">
-              {brand.name}
-            </p>
+            <Logo />
             <p className="mt-4 max-w-sm text-sm text-muted">{brand.tagline}</p>
             <div className="mt-6 flex gap-2">
               {social.map((s) => {

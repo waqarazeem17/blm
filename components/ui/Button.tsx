@@ -10,7 +10,7 @@ const base =
   "active:scale-[.98] disabled:opacity-60 disabled:pointer-events-none whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
-  accent: "bg-accent text-[#052015] hover:brightness-110",
+  accent: "btn-shimmer bg-accent text-white hover:brightness-110 hover:-translate-y-0.5",
   ghost: "border border-line text-text hover:border-white/25 hover:bg-white/[.04]",
 };
 

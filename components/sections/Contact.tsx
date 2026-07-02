@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -45,29 +45,17 @@ export default function Contact() {
             <SectionHeading
               eyebrow="Contact"
               title="Talk to a human, not a bot"
-              sub="Questions about classes, mentorship, or signals — message us directly and we'll respond fast."
+              sub="Questions about classes, mentorship, signals, or the platform — message us on WhatsApp and we'll respond fast."
             />
 
             <Reveal className="mt-10 flex flex-col gap-5" delay={0.1}>
-              <a
-                href={`mailto:${contact.email}`}
-                className="group flex items-center gap-4 text-sm"
-              >
-                <span className="rounded-ctl border border-line p-2.5 text-muted transition-colors group-hover:border-white/25 group-hover:text-text">
-                  <Mail className="size-4" aria-hidden />
-                </span>
-                <span>
-                  <span className="block text-muted">Email</span>
-                  <span className="font-mono">{contact.email}</span>
-                </span>
-              </a>
               <a
                 href={contact.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-center gap-4 text-sm"
               >
-                <span className="rounded-ctl border border-line p-2.5 text-muted transition-colors group-hover:border-white/25 group-hover:text-text">
+                <span className="rounded-ctl border border-line p-2.5 text-muted transition-colors group-hover:border-accent/40 group-hover:text-accent">
                   <MessageCircle className="size-4" aria-hidden />
                 </span>
                 <span>
@@ -75,19 +63,10 @@ export default function Contact() {
                   <span className="font-mono">{contact.whatsapp}</span>
                 </span>
               </a>
-              <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="group flex items-center gap-4 text-sm">
-                <span className="rounded-ctl border border-line p-2.5 text-muted transition-colors group-hover:border-white/25 group-hover:text-text">
-                  <Phone className="size-4" aria-hidden />
-                </span>
-                <span>
-                  <span className="block text-muted">Phone</span>
-                  <span className="font-mono">{contact.phone}</span>
-                </span>
-              </a>
 
-              <div className="mt-4">
+              <div className="mt-2">
                 <Button href={contact.whatsappUrl} size="lg">
-                  Join WhatsApp group
+                  Chat on WhatsApp
                 </Button>
               </div>
             </Reveal>

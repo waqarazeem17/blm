@@ -14,7 +14,7 @@ type InputProps = {
 const fieldClasses =
   "w-full rounded-ctl border bg-surface px-3.5 py-2.5 text-[15px] text-text " +
   "placeholder:text-muted/70 transition-[border-color,box-shadow] duration-150 " +
-  "focus:outline-none focus:border-accent/60 focus:shadow-[0_0_0_3px_rgba(0,224,138,.14)]";
+  "focus:outline-none focus:border-accent/60 focus:shadow-[0_0_0_3px_rgba(168,85,247,.2)]";
 
 export default function Input({
   label,

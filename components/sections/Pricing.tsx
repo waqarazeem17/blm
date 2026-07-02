@@ -10,33 +10,34 @@ export default function Pricing() {
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <SectionHeading
           eyebrow="Pricing"
-          title="Start free. Go deeper when you're ready."
-          sub="No hidden upsells — you always know exactly what you're paying for."
+          title="Choose your plan"
+          sub="No hidden upsells. Clear plans, clear deliverables, clear value at every tier."
         />
 
         <RevealGroup className="mt-14 grid gap-6 lg:grid-cols-3">
           {pricing.map((tier) => (
             <RevealItem key={tier.title} className="h-full">
               <div
-                className={`relative flex h-full flex-col rounded-card p-7 lg:p-8 ${
+                className={`hover-lift relative flex h-full flex-col rounded-card p-7 lg:p-8 ${
                   tier.popular
-                    ? "border-2 border-accent bg-panel"
+                    ? "border-2 border-accent bg-panel shadow-[0_0_44px_-12px_rgba(168,85,247,0.45)]"
                     : "border border-line bg-panel/50"
                 }`}
               >
                 {tier.popular && (
-                  <span className="absolute -top-3 left-7 rounded-full bg-accent px-3 py-0.5 font-mono text-[11px] font-medium tracking-wide text-[#052015] uppercase">
+                  <span className="absolute -top-3 left-7 rounded-full bg-accent px-3 py-0.5 font-mono text-[11px] font-medium tracking-wide text-white uppercase">
                     Most popular
                   </span>
                 )}
                 <h3 className="font-display text-lg font-semibold">{tier.title}</h3>
-                <p className="mt-4 font-mono text-3xl font-medium tracking-tight">
+                <p className="mt-4 font-mono text-2xl font-medium tracking-tight">
                   {tier.price}
                   {tier.period && (
                     <span className="ml-1 text-sm text-muted">{tier.period}</span>
                   )}
                 </p>
-                <ul className="mt-7 flex grow flex-col gap-3">
+                <p className="mt-3 text-sm text-muted">{tier.blurb}</p>
+                <ul className="mt-6 flex grow flex-col gap-3">
                   {tier.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5 text-sm text-muted">
                       <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />

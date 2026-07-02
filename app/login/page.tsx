@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import AuthShell from "@/components/auth/AuthShell";
 import Button from "@/components/ui/Button";
-import GoogleIcon from "@/components/ui/GoogleIcon";
 import Input from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 
@@ -40,12 +39,10 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <h1 className="font-display text-3xl font-bold tracking-tight">Welcome back</h1>
-      <p className="mt-2 text-sm text-muted">
-        Log in to your BlackLine Matrix account.
-      </p>
+      <h1 className="font-display text-2xl font-bold tracking-tight">Welcome back</h1>
+      <p className="mt-1.5 text-sm text-muted">Log in to your BlackLine Matrix account.</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
         <Input
           label="Email"
           id="login-email"
@@ -66,28 +63,12 @@ export default function LoginPage() {
           error={errors.password}
           autoComplete="current-password"
         />
-        <Button type="submit" size="lg" disabled={submitting} className="mt-1">
+        <Button type="submit" size="lg" disabled={submitting} className="mt-1 w-full">
           {submitting ? "Signing in…" : "Log in"}
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-4" aria-hidden>
-        <span className="h-px grow bg-line" />
-        <span className="text-xs text-muted">or</span>
-        <span className="h-px grow bg-line" />
-      </div>
-
-      <Button
-        variant="ghost"
-        size="lg"
-        className="w-full"
-        onClick={() => toast("Google sign-in is a demo — nothing was sent.")}
-      >
-        <GoogleIcon className="size-4" />
-        Continue with Google
-      </Button>
-
-      <p className="mt-8 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted">
         New to BlackLine Matrix?{" "}
         <Link href="/register" className="font-medium text-accent hover:underline">
           Create an account

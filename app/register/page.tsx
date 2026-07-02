@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import AuthShell from "@/components/auth/AuthShell";
 import Button from "@/components/ui/Button";
-import GoogleIcon from "@/components/ui/GoogleIcon";
 import Input from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 
@@ -42,12 +41,10 @@ export default function RegisterPage() {
 
   return (
     <AuthShell>
-      <h1 className="font-display text-3xl font-bold tracking-tight">Create your account</h1>
-      <p className="mt-2 text-sm text-muted">
-        Free to join — signals, community, and education from day one.
-      </p>
+      <h1 className="font-display text-2xl font-bold tracking-tight">Create your account</h1>
+      <p className="mt-1.5 text-sm text-muted">Free to join — no card required.</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
         <Input
           label="Full name"
           id="register-name"
@@ -87,28 +84,12 @@ export default function RegisterPage() {
           error={errors.confirm}
           autoComplete="new-password"
         />
-        <Button type="submit" size="lg" disabled={submitting} className="mt-1">
+        <Button type="submit" size="lg" disabled={submitting} className="mt-1 w-full">
           {submitting ? "Creating account…" : "Create account"}
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-4" aria-hidden>
-        <span className="h-px grow bg-line" />
-        <span className="text-xs text-muted">or</span>
-        <span className="h-px grow bg-line" />
-      </div>
-
-      <Button
-        variant="ghost"
-        size="lg"
-        className="w-full"
-        onClick={() => toast("Google sign-up is a demo — nothing was sent.")}
-      >
-        <GoogleIcon className="size-4" />
-        Continue with Google
-      </Button>
-
-      <p className="mt-8 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-accent hover:underline">
           Log in

@@ -14,24 +14,24 @@ const THUMB_LINES = [
 
 export default function Courses() {
   return (
-    <section id="courses" className="scroll-mt-24 border-t border-line bg-panel/40">
+    <section id="education" className="scroll-mt-24 border-t border-line bg-panel/40">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            eyebrow="Education"
-            title="Learn free on YouTube"
-            sub={`Full-length lessons on ${brand.channel} — no paywall on the fundamentals.`}
+            eyebrow="Learn with us"
+            title="Our educational content"
+            sub={`Hours of free trading education on our YouTube channel (${brand.channel}) — fundamentals, risk and advanced signal play, all open to the community.`}
           />
           <RevealGroup className="shrink-0">
             <RevealItem>
               <Button href={brand.channelUrl} variant="ghost">
-                Subscribe — {brand.channel}
+                Subscribe now
               </Button>
             </RevealItem>
           </RevealGroup>
         </div>
 
-        <RevealGroup className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <RevealGroup className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course, i) => (
             <RevealItem key={course.title}>
               <a
@@ -40,7 +40,7 @@ export default function Courses() {
                 rel="noopener noreferrer"
                 className="group block"
               >
-                <div className="bg-grid relative overflow-hidden rounded-card border border-line bg-surface">
+                <div className="hover-lift bg-grid relative overflow-hidden rounded-card border border-line bg-surface">
                   <svg
                     viewBox="0 0 220 90"
                     className="h-auto w-full"
