@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/providers/LenisProvider";
 import { ToastProvider } from "@/components/ui/Toast";
+import WhatsAppWidget from "@/components/ui/WhatsAppWidget";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -43,6 +44,7 @@ export default function RootLayout({
         <LenisProvider>
           <ToastProvider>{children}</ToastProvider>
         </LenisProvider>
+        <WhatsAppWidget />
       </body>
     </html>
   );

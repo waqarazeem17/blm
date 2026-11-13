@@ -37,7 +37,7 @@ export default function AuthFormPanel({ children }: { children: ReactNode }) {
           {children}
           <div className="mt-6 flex items-center justify-center gap-2 border-t border-line pt-4 font-mono text-[11px] text-muted/70">
             <ShieldCheck className="size-3.5 text-accent/70" aria-hidden />
-            Secure sign-in · demo environment
+            Secure sign-in · encrypted session
           </div>
         </div>
       </motion.div>

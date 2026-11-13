@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  TRADER
+  MENTOR
+  ADMIN
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  fullName      String
+  alias         String?
+  role          Role     @default(TRADER)
+  gender        String?
+  country       String?
+  language      String?  @default("English")
+  timezone      String?
+  emailVerified Boolean  @default(false)
+  status        String   @default("Active")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  trades      Trade[]
+  posts       Post[]
+  replies     Reply[]
+  postLikes   PostLike[]
+  postSaves   PostSave[]
+  lessons     Lesson[]
+  mt5Account  Mt5Account?
+}
+
+model Mt5Account {
+  id         String    @id @default(cuid())
+  userId     String    @unique
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  login      String // MT5 account number
+  server     String // broker server name
+  name       String? // broker / nickname
+  currency   String    @default("USD")
+  balance    Float     @default(0)
+  equity     Float     @default(0)
+  leverage   Int?
+  syncToken  String    @unique
+  connected  Boolean   @default(false)
+  lastSyncAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Trade {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  symbol        String
+  timeframe     String?
+  direction     String   @default("BUY") // BUY | SELL
+  entryPrice    Float
+  exitPrice     Float?
+  stopLoss      Float?
+  takeProfit    Float?
+  riskReward    Float?   // reward multiple X, shown as 1:X
+  netPnl        Float?   // net result in %
+  profitAmount  Float?   // realised P&L in account currency (MT5)
+  result        String?  // WIN | LOSS | BREAKEVEN | OPEN
+  session       String?  // Asian | London | NewYork | Overlap | Other
+  ictModel      String?
+  lotSize       Float?
+  riskPercent   Float?
+  screenshotUrl String?
+  analysis      String?  @db.Text
+  psychology    String?  @db.Text
+  notes         String?  @db.Text
+  source        String   @default("MANUAL") // MANUAL | MT5
+  externalId    String?  // MT5 position/deal ticket
+  executedAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, externalId])
+  @@index([userId])
+  @@index([userId, executedAt])
+}
+
+model Post {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String     @db.Text
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  replies Reply[]
+  likes   PostLike[]
+  saves   PostSave[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Reply {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+  @@index([userId])
+}
+
+model PostLike {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
+model PostSave {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
+model Lesson {
+  id          String   @id @default(cuid())
+  title       String
+  description String?  @db.Text
+  category    String   // RiskManagement | SMC | ICT | Psychology | PriceAction | MarketStructure | Beginner
+  youtubeUrl  String
+  playlist    String?
+  authorId    String?
+  author      User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+}
