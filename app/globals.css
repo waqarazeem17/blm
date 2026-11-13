@@ -11,7 +11,9 @@
   --color-accent-2: #e056b4;
   --color-accent-ink: #17072b;
   --color-down: #ff5a6e;
+  --color-up: #34d399;
   --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
 
   --font-display: var(--font-space-grotesk), ui-sans-serif, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, sans-serif;
@@ -56,6 +58,12 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -158,6 +166,64 @@ body {
   background-image: linear-gradient(var(--color-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
   background-size: 34px 34px;
+}
+
+/* Tighter terminal grid used inside dashboard panels */
+.bg-terminal-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Dashboard panel: subtle inner sheen + hairline border */
+.panel-terminal {
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(168, 85, 247, 0.05), transparent 45%),
+    var(--color-panel);
+  border: 1px solid var(--color-line);
+}
+
+/* Thin custom scrollbars inside the terminal shell */
+.scroll-terminal {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.scroll-terminal::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-terminal::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+.scroll-terminal::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Live-status pulsing dot */
+@keyframes ping-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.dot-ping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-ping::after {
+    animation: none;
+  }
 }
 
 /* Fade the grid out toward the edges so it reads as texture, not wallpaper */
