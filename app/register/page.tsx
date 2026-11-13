@@ -24,7 +24,7 @@ export default function RegisterPage() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [field]: e.target.value }));
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const next: Errors = {};
     if (!values.name.trim()) next.name = "Please enter your full name.";
@@ -35,8 +35,21 @@ export default function RegisterPage() {
     if (Object.keys(next).length > 0) return;
 
     setSubmitting(true);
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setSubmitting(false);
+      setErrors({ email: data.error ?? "Something went wrong. Try again." });
+      return;
+    }
+
     toast("Account created — welcome to BlackLine Matrix.");
-    setTimeout(() => router.push("/"), 700);
+    router.push("/console/dashboard");
   };
 
   return (

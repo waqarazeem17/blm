@@ -24,7 +24,7 @@ export default function LoginPage() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [field]: e.target.value }));
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const next: Errors = {};
     if (!EMAIL_RE.test(values.email)) next.email = "Enter a valid email address.";
@@ -33,8 +33,21 @@ export default function LoginPage() {
     if (Object.keys(next).length > 0) return;
 
     setSubmitting(true);
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setSubmitting(false);
+      setErrors({ password: data.error ?? "Something went wrong. Try again." });
+      return;
+    }
+
     toast("Welcome back — you're signed in.");
-    setTimeout(() => router.push("/"), 700);
+    router.push("/console/dashboard");
   };
 
   return (

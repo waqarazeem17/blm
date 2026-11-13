@@ -81,14 +81,7 @@ function generateUsers(): AdminUser[] {
     }
 
     // Status
-    let status: UserStatus;
-    if (index % 11 === 0) {
-      status = 'LOCKED';
-    } else if (index % 13 === 0) {
-      status = 'PENDING';
-    } else {
-      status = 'ACTIVE';
-    }
+    const status: UserStatus = index % 11 === 0 ? 'LOCKED' : 'ACTIVE';
 
     // Name
     let name: string;
@@ -217,3 +210,25 @@ const FIXED_USERS: AdminUser[] = [
 ];
 
 export const SEED_USERS: AdminUser[] = [...FIXED_USERS, ...generateUsers()];
+
+export function getDuplicateGroups(users: AdminUser[]): AdminUser[][] {
+  const groups = new Map<string, AdminUser[]>();
+  for (const user of users) {
+    const keys = [`name:${user.name.trim().toLowerCase()}`, `email:${user.email.trim().toLowerCase()}`];
+    for (const key of keys) {
+      const group = groups.get(key) ?? [];
+      group.push(user);
+      groups.set(key, group);
+    }
+  }
+  const unique = new Map<string, AdminUser[]>();
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    unique.set(group.map((user) => user.id).sort().join(':'), group);
+  }
+  return [...unique.values()];
+}
+
+export function isPossibleDuplicate(userId: string, groups: AdminUser[][]): boolean {
+  return groups.some((group) => group.some((user) => user.id === userId));
+}

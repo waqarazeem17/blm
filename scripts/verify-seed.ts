@@ -22,6 +22,12 @@ function main() {
       actual: SEED_USERS.filter((user) => user.name === 'Demo Trader').length,
       pass: SEED_USERS.filter((user) => user.name === 'Demo Trader').length === 2,
     },
+    {
+      name: 'No pending-review seed accounts',
+      expected: 0,
+      actual: SEED_USERS.filter((user) => user.status === 'PENDING').length,
+      pass: SEED_USERS.every((user) => user.status !== 'PENDING'),
+    },
   ];
   userChecks.forEach((check) => {
     const icon = check.pass ? '✓' : '✗';

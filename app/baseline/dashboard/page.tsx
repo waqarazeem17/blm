@@ -43,6 +43,6 @@ export default function BaselineDashboardPage() {
         <section className="rounded-xl border border-[#23274A] bg-[#12152A] p-5"><div className="mb-4 text-xs font-semibold uppercase tracking-[.14em] text-slate-500">Institutional Actions</div><div className="grid grid-cols-2 gap-3">{actions.map(({ title, icon: Icon, href }) => <Link key={title} href={href} className="flex min-h-24 flex-col justify-between rounded-lg border border-[#23274A] bg-[#171A30] p-4 hover:border-indigo-500/50"><Icon className="size-4 text-indigo-300" /><span className="text-sm">{title}</span></Link>)}</div></section>
       </div>
     </div>
-    <section className="mt-10 grid gap-3 rounded-xl border border-[#23274A] bg-[#101222] p-5 sm:grid-cols-2"><div className="flex items-center justify-between text-xs text-slate-500"><span>System Sentinel · Database Node</span><span className="text-emerald-300">OPERATIONAL</span></div><div className="flex items-center justify-between text-xs text-slate-500"><span>API Interface</span><span className="text-emerald-300">OPERATIONAL</span></div></section>
+    <section className="mt-72 grid gap-3 rounded-xl border border-[#23274A] bg-[#101222] p-5 sm:grid-cols-2"><div className="flex items-center justify-between text-xs text-slate-500"><span>System Sentinel · Database Node</span><span className="text-emerald-300">OPERATIONAL</span></div><div className="flex items-center justify-between text-xs text-slate-500"><span>API Interface</span><span className="text-emerald-300">OPERATIONAL</span></div></section>
   </div>;
 }
