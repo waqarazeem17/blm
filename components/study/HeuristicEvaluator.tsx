@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { Download, Upload } from 'lucide-react';
 import { STUDY_TASKS } from '@/lib/study/tasks';
-import { HEURISTIC_CHANGES_KEY, HEURISTIC_EVALUATORS_KEY, HEURISTIC_ISSUES_KEY, readHeuristicChanges, readHeuristicEvaluators, readHeuristicIssues } from '@/lib/study/storage';
+import { readHeuristicData, saveHeuristicData } from '@/lib/study/storage';
 import type { HeuristicChange, HeuristicEvaluator, HeuristicIssue, StudyInterface } from '@/lib/study/types';
 
 const heuristics = [
@@ -30,14 +31,13 @@ export default function HeuristicEvaluator() {
   const [screenshotName, setScreenshotName] = useState('');
   const [issueError, setIssueError] = useState('');
   const [changeForm, setChangeForm] = useState({ issueId: '', modification: '', date: new Date().toISOString().slice(0,10), reevaluated: false });
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setEvaluators(readHeuristicEvaluators());
-      setIssues(readHeuristicIssues());
-      setChanges(readHeuristicChanges());
-    });
-    return () => cancelAnimationFrame(frame);
+    let active = true;
+    void readHeuristicData().then((data) => { if (active) { setEvaluators(data.evaluators); setIssues(data.issues); setChanges(data.changes); setLoaded(true); } })
+      .catch((error: unknown) => { if (active) { setIssueError(error instanceof Error ? error.message : 'Could not load evaluation data.'); setLoaded(true); } });
+    return () => { active = false; };
   }, []);
 
   const addEvaluator = (event: React.FormEvent) => {
@@ -45,7 +45,7 @@ export default function HeuristicEvaluator() {
     if (!evaluatorForm.name.trim() || !evaluatorForm.role.trim() || !evaluatorForm.expertise.trim()) return;
     const next = [...evaluators, { id: `EV${String(evaluators.length + 1).padStart(2,'0')}`, ...evaluatorForm }];
     setEvaluators(next);
-    localStorage.setItem(HEURISTIC_EVALUATORS_KEY, JSON.stringify(next));
+    void saveHeuristicData({ evaluators: next, issues, changes }).catch((error: unknown) => setIssueError(error instanceof Error ? error.message : 'Could not save evaluator.'));
     setIssueForm((current) => ({ ...current, evaluatorId: current.evaluatorId || next[0].id }));
     setEvaluatorForm({ name: '', role: '', expertise: '' });
   };
@@ -65,7 +65,7 @@ export default function HeuristicEvaluator() {
     const issue: HeuristicIssue = { id: `HE${String(Date.now()).slice(-7)}`, ...issueForm, screenshotDataUrl: screenshot || undefined, createdAt: new Date().toISOString() };
     const next = [issue, ...issues];
     setIssues(next);
-    localStorage.setItem(HEURISTIC_ISSUES_KEY, JSON.stringify(next));
+    void saveHeuristicData({ evaluators, issues: next, changes }).catch((error: unknown) => setIssueError(error instanceof Error ? error.message : 'Could not save issue.'));
     setIssueForm((current) => ({ ...current, screen: '', description: '', proposedFix: '' }));
     setScreenshot('');
     setScreenshotName('');
@@ -78,13 +78,14 @@ export default function HeuristicEvaluator() {
     const change: HeuristicChange = { id: `CH${Date.now()}`, ...changeForm };
     const next = [...changes, change];
     setChanges(next);
-    localStorage.setItem(HEURISTIC_CHANGES_KEY, JSON.stringify(next));
+    void saveHeuristicData({ evaluators, issues, changes: next }).catch((error: unknown) => setIssueError(error instanceof Error ? error.message : 'Could not save change log.'));
     setChangeForm((current) => ({ ...current, modification: '', reevaluated: false }));
   };
 
   const severityCounts = [0,1,2,3,4].map((severity) => ({ severity, count: issues.filter((issue) => issue.severity === severity).length }));
 
   return <div className="space-y-6">
+    {!loaded && <p role="status" className="text-xs text-slate-400">Loading saved evaluator data…</p>}
     <section><p className="mb-1 text-xs font-semibold uppercase tracking-[.15em] text-indigo-300">Expert review</p><h1 className="font-display text-2xl font-bold">Heuristic evaluation</h1><p className="mt-2 text-sm text-slate-400">Records are created only from evaluator input. No example findings are preloaded.</p></section>
 
     <section className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5"><h2 className="font-semibold">Evaluator register</h2><form onSubmit={addEvaluator} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_1.3fr_auto]"><label className="text-xs text-slate-300">Name<input value={evaluatorForm.name} onChange={(event) => setEvaluatorForm({ ...evaluatorForm, name: event.target.value })} className="mt-1 min-h-11 w-full rounded-lg border border-[#343958] bg-[#0F1223] px-3 text-sm"/></label><label className="text-xs text-slate-300">Role<input value={evaluatorForm.role} onChange={(event) => setEvaluatorForm({ ...evaluatorForm, role: event.target.value })} placeholder="HCI student" className="mt-1 min-h-11 w-full rounded-lg border border-[#343958] bg-[#0F1223] px-3 text-sm"/></label><label className="text-xs text-slate-300">Expertise<input value={evaluatorForm.expertise} onChange={(event) => setEvaluatorForm({ ...evaluatorForm, expertise: event.target.value })} placeholder="Usability evaluation experience" className="mt-1 min-h-11 w-full rounded-lg border border-[#343958] bg-[#0F1223] px-3 text-sm"/></label><button type="submit" className="mt-4 min-h-11 rounded-lg bg-indigo-500 px-4 text-xs font-semibold">Add evaluator</button></form><div className="mt-4 flex flex-wrap gap-2">{evaluators.map((evaluator) => <span key={evaluator.id} className="rounded-lg border border-[#343958] px-3 py-2 text-xs">{evaluator.id} · {evaluator.name} · {evaluator.role} · {evaluator.expertise}</span>)}</div></section>
@@ -99,6 +100,6 @@ export default function HeuristicEvaluator() {
 
     <section className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5"><h2 className="font-semibold">Change log</h2><form onSubmit={addChange} className="mt-4 grid gap-3 sm:grid-cols-[1fr_2fr_1fr_1fr_auto]"><label className="text-xs text-slate-300">Issue<select value={changeForm.issueId} onChange={(event) => setChangeForm({ ...changeForm, issueId: event.target.value })} className="mt-1 min-h-11 w-full rounded-lg border border-[#343958] bg-[#0F1223] px-2 text-xs"><option value="">Select</option>{issues.map((issue) => <option key={issue.id} value={issue.id}>{issue.id}</option>)}</select></label><label className="text-xs text-slate-300">Prototype change<input value={changeForm.modification} onChange={(event) => setChangeForm({ ...changeForm, modification: event.target.value })} className="mt-1 min-h-11 w-full rounded-lg border border-[#343958] bg-[#0F1223] px-3 text-sm"/></label><label className="text-xs text-slate-300">Date<input type="date" value={changeForm.date} onChange={(event) => setChangeForm({ ...changeForm, date: event.target.value })} className="mt-1 min-h-11 w-full rounded-lg border border-[#343958] bg-[#0F1223] px-2 text-xs"/></label><label className="flex min-h-11 items-center gap-2 pt-4 text-xs text-slate-300"><input type="checkbox" checked={changeForm.reevaluated} onChange={(event) => setChangeForm({ ...changeForm, reevaluated: event.target.checked })} className="size-4 accent-indigo-400"/>Re-evaluated</label><button type="submit" disabled={!issues.length} className="mt-4 min-h-11 rounded-lg bg-indigo-500 px-4 text-xs font-semibold disabled:opacity-40">Add</button></form><div className="mt-4 overflow-x-auto"><table className="w-full min-w-[520px] text-left text-xs"><thead className="text-slate-400"><tr><th scope="col" className="px-3 py-2">Issue</th><th scope="col" className="px-3 py-2">Modification</th><th scope="col" className="px-3 py-2">Date</th><th scope="col" className="px-3 py-2">Re-evaluated</th></tr></thead><tbody>{changes.map((change) => <tr key={change.id} className="border-t border-[#23274A]"><td className="px-3 py-2">{change.issueId}</td><td className="px-3 py-2">{change.modification}</td><td className="px-3 py-2">{change.date}</td><td className="px-3 py-2">{change.reevaluated ? 'Yes' : 'No'}</td></tr>)}</tbody></table>{changes.length === 0 && <p className="py-5 text-center text-xs text-slate-500">No prototype changes recorded.</p>}</div></section>
 
-    <section className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5"><h2 className="font-semibold">Saved evaluator findings ({issues.length})</h2><div className="mt-4 space-y-3">{issues.map((issue) => <article key={issue.id} className="rounded-xl border border-[#292D48] p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><span className="font-mono text-xs text-indigo-200">{issue.id}</span><span className="ml-2 text-xs text-slate-400">{issue.interface} · {issue.screen} · {issue.heuristic}</span></div><span className="rounded-lg bg-amber-500/10 px-2 py-1 text-xs text-amber-100">Severity {issue.severity}</span></div><p className="mt-3 text-sm">{issue.description}</p><p className="mt-2 text-xs text-slate-400">Proposed fix: {issue.proposedFix}</p><p className="mt-1 text-xs text-slate-500">{issue.status} · Evaluator {issue.evaluatorId}</p>{issue.screenshotDataUrl && <img src={issue.screenshotDataUrl} alt={`Evaluator screenshot for ${issue.id}`} className="mt-3 max-h-56 rounded-lg border border-[#343958] object-contain"/>}</article>)}</div>{issues.length === 0 && <p className="mt-4 rounded-xl border border-dashed border-[#343958] p-8 text-center text-xs text-slate-500">No heuristic issues recorded.</p>}</section>
+    <section className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5"><h2 className="font-semibold">Saved evaluator findings ({issues.length})</h2><div className="mt-4 space-y-3">{issues.map((issue) => <article key={issue.id} className="rounded-xl border border-[#292D48] p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><span className="font-mono text-xs text-indigo-200">{issue.id}</span><span className="ml-2 text-xs text-slate-400">{issue.interface} · {issue.screen} · {issue.heuristic}</span></div><span className="rounded-lg bg-amber-500/10 px-2 py-1 text-xs text-amber-100">Severity {issue.severity}</span></div><p className="mt-3 text-sm">{issue.description}</p><p className="mt-2 text-xs text-slate-400">Proposed fix: {issue.proposedFix}</p><p className="mt-1 text-xs text-slate-500">{issue.status} · Evaluator {issue.evaluatorId}</p>{issue.screenshotDataUrl && <Image unoptimized src={issue.screenshotDataUrl} alt={`Evaluator screenshot for ${issue.id}`} width={700} height={400} className="mt-3 max-h-56 rounded-lg border border-[#343958] object-contain"/>}</article>)}</div>{issues.length === 0 && <p className="mt-4 rounded-xl border border-dashed border-[#343958] p-8 text-center text-xs text-slate-500">No heuristic issues recorded.</p>}</section>
   </div>;
 }

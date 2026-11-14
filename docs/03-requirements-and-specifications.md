@@ -1,5 +1,7 @@
 # Task 1 iii — Requirements & Specifications
 
+> These are project requirements and prototype checks. P1–P15 descriptions are inherited source claims whose original observation evidence is absent; they should be validated before reporting research findings.
+
 ## 1. User Requirements (Measurable Targets)
 
 The following user requirements are stated as measurable performance targets. Each target was derived from the observed baseline behaviour recorded during Assignments 1 and 2. The baseline values represent typical performance on the *existing* interface under normal conditions.
@@ -24,15 +26,15 @@ The following user requirements are stated as measurable performance targets. Ea
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR1 | The system shall provide a login screen at `/login` with username and password fields. For the prototype, authentication shall be bypassed: any credentials shall be accepted and the session marked as authenticated. | Must |
-| FR2 | The system shall maintain an authenticated session in `localStorage`. Navigating directly to a console route while unauthenticated shall redirect to `/login`. | Must |
+| FR1 | The system shall provide a login screen at `/login` and authenticate registered accounts using their stored password hash. | Must |
+| FR2 | The system shall maintain a signed HTTP-only session cookie. Direct access to `/console/*` shall require an authenticated ADMIN role; other protected product routes require a valid session. | Must |
 
 ### User Management
 
 | ID | Requirement | Priority |
 |---|---|---|
 | FR3 | The system shall display all registered users in a searchable, filterable table at `/console/users`. | Must |
-| FR4 | The system shall support inline role change for any user via a dropdown, without navigating away from the users table. Changes shall be persisted to the `localStorage` store and reflected immediately in the UI. | Must |
+| FR4 | The system shall support role changes via a dropdown without leaving the users table. Baseline and console changes shall persist through the shared SQLite-backed API and appear in both interfaces. | Must |
 | FR5 | The system shall support account status toggling (ACTIVE → LOCKED, LOCKED → ACTIVE) via a dedicated button, with a confirmation prompt. | Must |
 | FR6 | The system shall support user deletion with a confirmation dialog that names the user and their email, and requires explicit acknowledgement before proceeding. | Must |
 | FR7 | The system shall provide a 10-second undo toast after any destructive action (deletion or status change). The action shall be reversible within the undo window. | Must |

@@ -12,6 +12,8 @@ npm run dev
 
 Open `http://localhost:3000`. Reset and reseed local data with `npm run db:reset`; check seeded aggregates with `npm run verify-seed`.
 
+The local seed creates an administrator account for the protected console: `admin@blacklinematrix.local` / `LocalAdmin123!`. This is a local demo credential; override it with `BLM_LOCAL_ADMIN_EMAIL` and `BLM_LOCAL_ADMIN_PASSWORD` before seeding if needed.
+
 ## Routes
 
 - Product: `/`, `/login`, `/register`, `/dashboard`, `/analytics`, `/trades`, `/ai-analysis`, `/resources`, `/forum`, `/profile`

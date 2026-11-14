@@ -25,8 +25,9 @@ export default function StudyResultsPage() {
   const [sessions, setSessions] = useState<StudySession[]>([]);
   const [limitations, setLimitations] = useState('');
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setSessions(readStudySessions()));
-    return () => cancelAnimationFrame(frame);
+    let active = true;
+    void readStudySessions().then((value) => { if (active) setSessions(value); }).catch((error: unknown) => console.error('Could not load study results', error));
+    return () => { active = false; };
   }, []);
 
   const results = useMemo(() => Object.fromEntries(interfaces.map((iface) => {

@@ -23,5 +23,6 @@ export async function PATCH(req: Request) {
   });
 
   const { passwordHash: _passwordHash, ...safeUser } = updated;
+  void _passwordHash;
   return NextResponse.json({ user: safeUser });
 }

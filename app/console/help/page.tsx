@@ -1,4 +1,4 @@
-const glossary = [
+﻿const glossary = [
   ['Node', 'User account'],
   ['Fleet', 'Users'],
   ['Pending Ease', 'Pending Reviews'],

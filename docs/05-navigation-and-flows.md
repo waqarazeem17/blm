@@ -25,7 +25,7 @@ flowchart TD
 
 ### Navigation Notes
 
-- **`/login`**: Authentication gate. In the prototype, any credentials are accepted and the session is written to `localStorage`. Navigating directly to any `/console/*` route while unauthenticated redirects here.
+- **`/login`**: Authenticates registered accounts and issues a signed HTTP-only session cookie. Direct `/console/*` access requires an ADMIN role; unauthenticated visitors are redirected here and non-admin users return to `/dashboard`.
 - **`/console/dashboard`**: Landing page after login. Displays aggregate stats, recent activity, and health summary.
 - **`/console/users`**: Primary user management screen. Searchable, filterable table with inline actions.
 - **`/console/analytics`**: Trading performance analytics for the Demo Trader account.

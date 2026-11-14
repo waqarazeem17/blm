@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { BookOpenCheck, ClipboardList, Download, FileText, RotateCcw, UsersRound } from 'lucide-react';
 import { useAdminStore } from '@/lib/store/adminStore';
-import { mergeStudySessions, readStudySessions, STUDY_SESSIONS_KEY } from '@/lib/study/storage';
+import { mergeStudySessions, readStudySessions, STUDY_DATABASE_LOCATION } from '@/lib/study/storage';
 import type { StudySession } from '@/lib/study/types';
 
 function download(name: string, content: string, type: string) {
@@ -22,10 +22,7 @@ export default function StudyHomePage() {
   const [sessions, setSessions] = useState<StudySession[]>([]);
   const [notice, setNotice] = useState('');
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setSessions(readStudySessions()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  useEffect(() => { let active = true; void readStudySessions().then((value) => { if (active) setSessions(value); }).catch((error: unknown) => { if (active) setNotice(error instanceof Error ? error.message : 'Could not load study data.'); }); return () => { active = false; }; }, []);
 
   const importFile = async (file?: File) => {
     if (!file) return;
@@ -36,7 +33,7 @@ export default function StudyHomePage() {
         setNotice('Import failed: choose a BLM study-session JSON export.');
         return;
       }
-      const result = mergeStudySessions(incoming as StudySession[]);
+      const result = await mergeStudySessions(incoming as StudySession[]);
       setSessions(result.sessions);
       setNotice(`Imported ${result.added} new session${result.added === 1 ? '' : 's'}.`);
     } catch {
@@ -68,7 +65,7 @@ export default function StudyHomePage() {
       { href: '/study/results', title: 'Results dashboard', text: 'Analyze collected sessions and export report tables.', icon: BookOpenCheck },
     ].map(({ href, title, text, icon: Icon }) => <Link key={href} href={href} className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5 hover:border-indigo-400/40"><Icon className="size-5 text-indigo-300"/><h2 className="mt-4 font-semibold">{title}</h2><p className="mt-2 text-xs leading-relaxed text-slate-400">{text}</p><span className="mt-4 inline-block text-xs font-semibold text-indigo-200">Open tool</span></Link>)}</section>
 
-    <section className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5"><div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="font-semibold">Participant data</h2><p className="mt-1 text-xs text-slate-400">Saved locally in <code>{STUDY_SESSIONS_KEY}</code>. No demo participant rows are included.</p></div><div className="flex flex-wrap gap-2"><button type="button" disabled={!sessions.length} onClick={exportJSON} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs disabled:opacity-40"><Download className="size-4"/>Export JSON</button><button type="button" disabled={!sessions.length} onClick={exportCSV} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs disabled:opacity-40"><FileText className="size-4"/>Export CSV</button><button type="button" disabled={!sessions.length} onClick={exportEvents} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs disabled:opacity-40">Raw events</button><label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs"><input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { void importFile(event.target.files?.[0]); event.currentTarget.value = ''; }}/><Download className="size-4 rotate-180"/>Import sessions</label></div></div>
+    <section className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5"><div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="font-semibold">Participant data</h2><p className="mt-1 text-xs text-slate-400">Saved locally in <code>{STUDY_DATABASE_LOCATION}</code>. No demo participant rows are included.</p></div><div className="flex flex-wrap gap-2"><button type="button" disabled={!sessions.length} onClick={exportJSON} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs disabled:opacity-40"><Download className="size-4"/>Export JSON</button><button type="button" disabled={!sessions.length} onClick={exportCSV} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs disabled:opacity-40"><FileText className="size-4"/>Export CSV</button><button type="button" disabled={!sessions.length} onClick={exportEvents} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs disabled:opacity-40">Raw events</button><label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#343958] px-3 text-xs"><input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { void importFile(event.target.files?.[0]); event.currentTarget.value = ''; }}/><Download className="size-4 rotate-180"/>Import sessions</label></div></div>
       {notice && <p role="status" className="mt-4 rounded-lg bg-[#0F1223] px-3 py-2 text-xs text-indigo-200">{notice}</p>}
       {sessions.length === 0 ? <div className="mt-5 rounded-xl border border-dashed border-[#343958] p-8 text-center"><UsersRound className="mx-auto size-6 text-slate-500"/><p className="mt-3 text-sm font-medium">No participant sessions recorded</p><p className="mt-1 text-xs text-slate-500">Start a session after consent. Data appears here only after the session is completed and saved.</p></div> : <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[560px] text-left text-sm"><thead className="text-xs text-slate-400"><tr><th scope="col" className="px-3 py-2">Participant</th><th scope="col" className="px-3 py-2">Completed</th><th scope="col" className="px-3 py-2">Baseline SUS</th><th scope="col" className="px-3 py-2">Console SUS</th><th scope="col" className="px-3 py-2">Tasks</th></tr></thead><tbody>{sessions.map((session) => <tr key={session.id} className="border-t border-[#23274A]"><th scope="row" className="px-3 py-3 font-medium">{session.participant.code}</th><td className="px-3 py-3 text-xs text-slate-400">{new Date(session.completedAt).toLocaleDateString()}</td><td className="px-3 py-3">{session.interfaces.baseline.susScore ?? '—'}</td><td className="px-3 py-3">{session.interfaces.console.susScore ?? '—'}</td><td className="px-3 py-3 text-xs">{session.interfaces.baseline.tasks.length + session.interfaces.console.tasks.length}/10</td></tr>)}</tbody></table></div>}
     </section>

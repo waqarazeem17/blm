@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import AnalyticsView from '@/components/console/AnalyticsView';
 import { MOCK_TRADES } from '@/lib/mock/trades';

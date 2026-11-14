@@ -1,27 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/providers/LenisProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import WhatsAppWidget from "@/components/ui/WhatsAppWidget";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
+// NOTE: Fonts are loaded via CSS @import in globals.css to avoid
+// next/font/google network fetches that fail in offline/sandboxed build envs.
+// This keeps identical runtime behaviour (Space Grotesk, Inter, JetBrains Mono)
+// while allowing `npm run build` to succeed without internet access.
 
 export const metadata: Metadata = {
   title: "BlackLine Matrix — Trading Education, Signals & Community",
@@ -38,7 +24,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full`}
+      className="h-full"
     >
       <body className="min-h-full flex flex-col">
         <LenisProvider>

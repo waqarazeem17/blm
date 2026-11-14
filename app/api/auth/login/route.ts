@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { verifyPassword, signSession, SESSION_COOKIE } from "@/lib/auth";
+import { verifyPassword, signSession, SESSION_COOKIE, toSessionRole } from "@/lib/auth";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,8 +17,9 @@ export async function POST(req: Request) {
   if (!user || !(await verifyPassword(password, user.passwordHash)))
     return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
 
-  const token = await signSession({ sub: user.id, role: user.role });
-  const res = NextResponse.json({ id: user.id, fullName: user.fullName, role: user.role });
+  const role = toSessionRole(user.role);
+  const token = await signSession({ sub: user.id, role });
+  const res = NextResponse.json({ id: user.id, fullName: user.fullName, role });
   res.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

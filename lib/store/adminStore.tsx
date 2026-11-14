@@ -29,8 +29,6 @@ export type AdminAction =
   | { type: 'TOGGLE_SIDEBAR' }
   | { type: 'HYDRATE'; state: AdminState };
 
-const STORAGE_KEY = 'blm_admin_store';
-
 const initialState: AdminState = {
   users: SEED_USERS,
   deletedUsers: [],
@@ -117,31 +115,33 @@ const AdminContext = createContext<AdminContextValue | null>(null);
 export function AdminStoreProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [hydrated, setHydrated] = React.useState(false);
+  const [loadError, setLoadError] = React.useState('');
+  const saveQueue = React.useRef<Promise<void>>(Promise.resolve());
 
-  // Hydrate from localStorage on mount
+  // Both legacy and proposed interfaces load the same server-side SQLite snapshot.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as AdminState;
-        dispatch({ type: 'HYDRATE', state: { ...initialState, ...parsed, auditLog: parsed.auditLog ?? [] } });
-      }
-    } catch {
-      /* ignore parse errors, use default */
-    } finally {
-      setHydrated(true);
-    }
+    let active = true;
+    void fetch('/api/admin/state', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`State load failed (${response.status})`);
+        return await response.json() as { state: AdminState };
+      })
+      .then(({ state: saved }) => {
+        if (active) { dispatch({ type: 'HYDRATE', state: { ...initialState, ...saved, auditLog: saved.auditLog ?? [] } }); setLoadError(''); }
+      })
+      .catch((error: unknown) => { console.error('Could not load SQLite prototype data', error); if (active) setLoadError('Shared demo data could not load. Run `npm run db:seed` and restart the app.'); })
+      .finally(() => { if (active) setHydrated(true); });
+    return () => { active = false; };
   }, []);
 
-  // Persist to localStorage on every state change
+  // Persist every shared-state change through the API into data/blm.db.
   useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      /* ignore quota errors */
-    }
-  }, [state, hydrated]);
+    if (!hydrated || loadError) return;
+    saveQueue.current = saveQueue.current.then(async () => {
+      const response = await fetch('/api/admin/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state) });
+      if (!response.ok) throw new Error(`State save failed (${response.status})`);
+    }).catch((error: unknown) => console.error('Could not save SQLite prototype data', error));
+  }, [state, hydrated, loadError]);
 
   const updateUserRole = useCallback(
     (userId: string, role: AdminUser['role']) =>
@@ -164,7 +164,7 @@ export function AdminStoreProvider({ children }: { children: React.ReactNode }) 
   const resetToSeed = useCallback(() => dispatch({ type: 'RESET_TO_SEED' }), []);
 
   return (
-    <AdminContext.Provider
+    loadError ? <div role="alert" className="min-h-screen bg-[#0B0D17] p-8 text-[#E6E8F5]">{loadError}</div> : !hydrated ? <div role="status" className="min-h-screen bg-[#0B0D17] p-8 text-[#A3A8C7]">Loading shared demo data…</div> : <AdminContext.Provider
       value={{ state, dispatch, updateUserRole, updateUserStatus, deleteUser, restoreUser, resetToSeed }}
     >
       {children}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { hashPassword, signSession, SESSION_COOKIE } from "@/lib/auth";
+import { hashPassword, signSession, SESSION_COOKIE, toSessionRole } from "@/lib/auth";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,8 +24,9 @@ export async function POST(req: Request) {
     data: { email, fullName: name, passwordHash: await hashPassword(password) },
   });
 
-  const token = await signSession({ sub: user.id, role: user.role });
-  const res = NextResponse.json({ id: user.id, fullName: user.fullName, role: user.role });
+  const role = toSessionRole(user.role);
+  const token = await signSession({ sub: user.id, role });
+  const res = NextResponse.json({ id: user.id, fullName: user.fullName, role });
   res.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

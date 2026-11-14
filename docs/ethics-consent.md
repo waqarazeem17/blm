@@ -1,5 +1,7 @@
 # Participant Consent Form
 
+> **Template only:** The investigator and study-period fields below are placeholders. This form has not been signed, and no participant session has been collected in this project. Obtain the required course/institutional approval, complete the fields and confirm the data-handling plan before using it.
+
 **Study Title:** Usability Evaluation of Administrative Interface — BlackLine Matrix Platform
 
 **Institution:** Bahria University Karachi
@@ -73,13 +75,13 @@ Declining or withdrawing will have **no effect** on your academic standing, rela
 | Item | Detail |
 |---|---|
 | **Participant codes** | Each participant is assigned an anonymous code (P01, P02, …). **No real names are stored.** |
-| **Data storage** | All session data is stored in the browser's `localStorage` on the study device. It does not leave the device over a network. |
+| **Data storage** | In-progress interaction events may be held in browser storage. Completed sessions are sent to the same-origin local API and stored in SQLite at `data/blm.db`. This describes local development only; deployment changes network exposure. |
 | **Export** | At the end of the study, the facilitator may export a CSV/JSON file from the study dashboard for analysis. This export contains only participant codes and task metrics. |
 | **Access** | Only the principal investigator (and supervising faculty, if required) will access the raw data. |
 | **Retention** | Data will be retained for the duration of the academic semester and then deleted from the device. |
 | **Publication** | Aggregated, anonymised results may be included in the written assignment report. No individual results will be attributed to any person. |
 
-**Anonymity:** Because no names, email addresses, or other identifying information are collected, it is not possible to link the recorded data to you personally, even by the investigator.
+**Anonymity:** The study tool requests an anonymous participant code and does not request names or contact details. Avoid entering identifying details in free-text answers. The investigator may be able to associate a session with its code; do not promise absolute anonymity if the recruitment or code assignment process could identify a participant.
 
 **Confidentiality:** The coded data will be treated as confidential. It will not be shared with BLM management or any third party.
 

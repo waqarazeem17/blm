@@ -3,14 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
-}
-
-enum Role {
-  TRADER
-  MENTOR
-  ADMIN
+  provider = "sqlite"
+  url      = "file:../data/blm.db"
 }
 
 model User {
@@ -19,7 +13,7 @@ model User {
   passwordHash  String
   fullName      String
   alias         String?
-  role          Role     @default(TRADER)
+  role          String   @default("TRADER")
   gender        String?
   country       String?
   language      String?  @default("English")
@@ -77,9 +71,9 @@ model Trade {
   lotSize       Float?
   riskPercent   Float?
   screenshotUrl String?
-  analysis      String?  @db.Text
-  psychology    String?  @db.Text
-  notes         String?  @db.Text
+  analysis      String?
+  psychology    String?
+  notes          String?
   source        String   @default("MANUAL") // MANUAL | MT5
   externalId    String?  // MT5 position/deal ticket
   executedAt    DateTime @default(now())
@@ -96,7 +90,7 @@ model Post {
   userId    String
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
-  content   String     @db.Text
+  content   String
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
@@ -114,7 +108,7 @@ model Reply {
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  content   String   @db.Text
+  content   String
   createdAt DateTime @default(now())
 
   @@index([postId])
@@ -146,7 +140,7 @@ model PostSave {
 model Lesson {
   id          String   @id @default(cuid())
   title       String
-  description String?  @db.Text
+  description String?
   category    String   // RiskManagement | SMC | ICT | Psychology | PriceAction | MarketStructure | Beginner
   youtubeUrl  String
   playlist    String?

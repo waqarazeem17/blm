@@ -6,5 +6,6 @@ export async function GET() {
   if (!user) return NextResponse.json({ user: null }, { status: 401 });
 
   const { passwordHash: _passwordHash, ...safeUser } = user;
+  void _passwordHash;
   return NextResponse.json({ user: safeUser });
 }

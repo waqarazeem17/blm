@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 
 const PROTECTED_PREFIXES = [
+  "/console",
   "/dashboard",
   "/profile",
   "/trades",
@@ -28,9 +29,18 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (pathname === "/console" || pathname.startsWith("/console/")) {
+    if (session.role !== "ADMIN") {
+      const url = req.nextUrl.clone();
+      url.pathname = "/dashboard";
+      url.searchParams.set("notice", "administrator-required");
+      return NextResponse.redirect(url);
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/profile/:path*", "/trades/:path*", "/analytics/:path*", "/ai-analysis/:path*", "/resources/:path*", "/forum/:path*"],
+  matcher: ["/console", "/console/:path*", "/dashboard/:path*", "/profile/:path*", "/trades/:path*", "/analytics/:path*", "/ai-analysis/:path*", "/resources/:path*", "/forum/:path*"],
 };

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import ConsoleShell from '@/components/console/ConsoleShell';
 import { AdminStoreProvider } from '@/lib/store/adminStore';
 

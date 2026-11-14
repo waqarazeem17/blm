@@ -40,18 +40,16 @@ function escapeCsv(value: unknown) {
 }
 
 function readCurrentAdminState(fallback: ReturnType<typeof useAdminStore>['state']) {
-  try {
-    const raw = localStorage.getItem('blm_admin_store');
-    if (raw) return { ...fallback, ...JSON.parse(raw) };
-  } catch { /* Continue with the in-memory seed snapshot. */ }
+  // The shared store is hydrated from the SQLite API before the runner is available.
   return fallback;
 }
 
-export default function SessionRunner({ consentText }: { consentText: string }) {
+export default function SessionRunner({ consentText, previewStage }: { consentText: string; previewStage?: 'sus' | 'interview' }) {
   const router = useRouter();
   const store = useAdminStore();
   const { resetToSeed, dispatch } = store;
-  const [stage, setStage] = useState<Stage>('consent');
+  const [stage, setStage] = useState<Stage>(previewStage ?? 'consent');
+  const [previewOnly] = useState(Boolean(previewStage));
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [consentAt, setConsentAt] = useState('');
   const [participant, setParticipant] = useState<ParticipantInfo>({ code: 'P01', role: 'other', adminDashboardExperience: 3, device: '' });
@@ -72,6 +70,7 @@ export default function SessionRunner({ consentText }: { consentText: string }) 
   const [observation, setObservation] = useState('');
   const [sus, setSus] = useState<number[]>(Array(10).fill(0));
   const [interview, setInterview] = useState({ preference: '' as StudyInterface | 'no-preference' | '', easiest: '', hardest: '', labels: '', suggestions: '', limitations: '' });
+
   const [savedSession, setSavedSession] = useState<StudySession | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -282,7 +281,7 @@ export default function SessionRunner({ consentText }: { consentText: string }) 
     }
   };
 
-  const saveCompletedSession = () => {
+  const saveCompletedSession = async () => {
     if (!draft) return;
     const completed: StudySession = {
       ...draft,
@@ -295,11 +294,15 @@ export default function SessionRunner({ consentText }: { consentText: string }) 
       limitations: interview.limitations,
       events: StudyLogger.getEvents(),
     };
-    saveStudySession(completed);
-    StudyLogger.disableStudyMode();
-    setSavedSession(completed);
-    setDraft(completed);
-    setStage('done');
+    try {
+      await saveStudySession(completed);
+      StudyLogger.disableStudyMode();
+      setSavedSession(completed);
+      setDraft(completed);
+      setStage('done');
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Could not save the participant session to data/blm.db.');
+    }
   };
 
   const withdraw = () => {
@@ -332,6 +335,7 @@ export default function SessionRunner({ consentText }: { consentText: string }) 
 
   return <div className="mx-auto max-w-5xl space-y-5">
     <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="mb-1 text-xs font-semibold uppercase tracking-[.15em] text-indigo-300">Participant session</p><h1 className="font-display text-2xl font-bold">Usability study runner</h1><p className="mt-1 text-xs text-slate-400">Consent is required. Session results are saved only when the participant completes the flow.</p></div>{draft && stage !== 'done' && <button type="button" onClick={withdraw} className="min-h-11 rounded-lg border border-rose-400/20 px-3 text-xs text-rose-200">Withdraw and delete session</button>}</header>
+    {previewOnly && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-500/10 p-3 text-xs text-amber-100">Facilitator preview only. No participant responses or session data are saved.</p>}
 
     {stage === 'consent' && <section className="rounded-2xl border border-[#23274A] bg-[#12152A] p-5"><h2 className="text-lg font-semibold">Consent</h2><p className="mt-2 text-sm text-slate-300">Read the consent form before beginning. Participation is voluntary; the participant can stop at any point. Session data stays in this browser until exported.</p><details className="mt-4 rounded-xl border border-[#303550] bg-[#0F1223] p-4"><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-indigo-200">Read full consent form</summary><pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-300">{consentText}</pre></details><label className="mt-5 flex items-start gap-3 rounded-xl border border-[#303550] p-4 text-sm"><input type="checkbox" checked={consentAccepted} onChange={(event) => setConsentAccepted(event.target.checked)} className="mt-1 size-4 accent-indigo-400"/><span>I have read the form and agree to participate. I understand participation is voluntary and I may withdraw.</span></label><button type="button" disabled={!consentAccepted} onClick={acceptConsent} className="mt-4 min-h-11 rounded-xl bg-indigo-500 px-5 text-sm font-semibold text-white disabled:opacity-40">I Agree and Begin</button></section>}
 

@@ -1,37 +1,33 @@
 # Task 1 i — Existing Interface Analysis
 
+> **Evidence status:** This analysis was inherited with the project, but its referenced source screenshots, observation notes and photographs are absent from `docs/evidence/`. Treat the environment details and P1–P15 descriptions below as provisional source claims, not independently verified field findings. Do not cite them as completed observation without attaching and reviewing the original evidence.
+
 ## 1. Organisation Overview
 
 **BlackLine Matrix (BLM)** is a Pakistani fintech/edtech platform that combines proprietary trading operations with structured education for retail traders. The platform serves:
 
 | Metric | Value |
 |---|---|
-| Total enrolled students | 1,091+ |
-| VIP-tier students | 493+ |
+| Total enrolled students (inherited draft; unverified) | 1,091+ |
+| VIP-tier students (inherited draft; unverified) | 493+ |
 | Supported platforms | MT4 (MetaTrader 4) and MT5 (MetaTrader 5) |
 | AI grading tiers | A, B, C, D, E (automated performance scoring) |
 | Primary admin role | Account management, role assignment, analytics monitoring |
 
-The platform's administrative interface is the internal control surface used exclusively by platform administrators (currently a single administrator, Muhammad Sami ullah) to manage users, monitor trading performance, and maintain platform health. The interface is web-based and accessed through a standard desktop browser.
+The project describes an administrative interface for managing users, monitoring trading performance, and maintaining platform health. The number and identity of administrators, production use, and environment have not been verified from repository evidence.
 
 ---
 
 ## 2. Study Context
 
-### Administrator Profile
-- **Name:** Muhammad Sami ullah
-- **Role:** Platform Administrator (sole admin)
-- **Experience:** Daily use; primary power user of the administrative interface
+### Target role
+- **Role:** Platform administrator, as specified by the project brief
+- **Participant profile and experience:** Not supplied in verifiable evidence
 
-### Physical Environment
-- **Setup:** Triple-monitor workstation
-- **Lighting:** Dim-lit desk (minimal ambient light; screen is primary light source)
-- **Centre monitor:** HP VH27, 1080p (1920×1080), ~27 inches
-- **Operating system:** Windows 11
-- **Browser:** Google Chrome (latest stable)
-- **Periphery monitors:** Used for reference, communication apps, and secondary content
+### Physical environment
+Not documented in the supplied evidence. Collect environment details only if needed and approved for the study.
 
-> See evidence: `docs/evidence/photo-triple-monitor-setup.jpg`
+No physical-environment evidence is currently present.
 
 ### Conceptual Model: Mission Control / Fleet Command Center
 The existing interface's intended metaphor appears to be a centralised command centre — a single-screen overview of all active system entities. However, this metaphor is only partially realised; several screens break from it and present dense tabular data without clear hierarchy, making it closer to a traditional database admin panel than a true command-and-control cockpit.
@@ -40,10 +36,10 @@ The existing interface's intended metaphor appears to be a centralised command c
 
 ## 3. Screens Studied
 
-Three screens of the existing BLM administrative interface were examined in detail during the observation session.
+The inherited source analysis describes three screens. Original screenshots are absent, so these descriptions and measurements have not been independently checked against a production interface.
 
 ### Screen A — Command Center (Dashboard Overview)
-> Evidence: `docs/evidence/admin-dashboard-command-center.jpg`
+> Original evidence: not supplied.
 
 The landing page after login. Displays aggregate statistics across the platform: total users, active sessions, revenue metrics, and a summary of AI grade distributions. The layout uses a card-based grid. Key observations:
 
@@ -53,7 +49,7 @@ The landing page after login. Displays aggregate statistics across the platform:
 - Colour is used inconsistently: some cards use accent colours to indicate status, others do not
 
 ### Screen B — Personnel Management (Users / Admin Screen)
-> Evidence: `docs/evidence/admin-dashboard-personnel.jpg`
+> Original evidence: not supplied.
 
 The primary user management screen. Displays all registered users in a dense HTML table. Key observations:
 
@@ -65,7 +61,7 @@ The primary user management screen. Displays all registered users in a dense HTM
 - The screen title is simply "Admin" — the metaphor breaks here
 
 ### Screen C — Analytics Dashboard
-> Evidence: `docs/evidence/admin-dashboard-analytics.jpg`
+> Original evidence: not supplied.
 
 Displays trading performance charts and aggregate statistics for the Demo Trader account (the platform's primary live trading account used as a showcase). Key observations:
 
@@ -79,7 +75,7 @@ Displays trading performance charts and aggregate statistics for the Demo Trader
 
 ## 4. Problem Register (P1–P15)
 
-The following problems were identified through direct observation, photographic analysis, and contextual inquiry. Severity ratings use Nielsen's 0–4 scale.
+The following inherited problem register is the design brief for the prototype. Its descriptions and severity ratings have not been independently validated because the underlying field notes and original screenshots are not in the repository. Severity uses the source draft's Nielsen 0–4 scale and should be confirmed by evaluators.
 
 | ID | Problem | Heuristic / Law Violated | Severity |
 |---|---|---|---|

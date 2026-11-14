@@ -3,12 +3,16 @@ import { SignJWT, jwtVerify } from "jose";
 
 export const SESSION_COOKIE = "blm_session";
 
-const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+const secret = new TextEncoder().encode(process.env.JWT_SECRET ?? 'blackline-matrix-local-development-session-key');
 
 export type SessionPayload = {
   sub: string;
   role: "TRADER" | "MENTOR" | "ADMIN";
 };
+
+export function toSessionRole(role: string): SessionPayload['role'] {
+  return role === 'ADMIN' || role === 'MENTOR' ? role : 'TRADER';
+}
 
 export function hashPassword(password: string) {
   return bcrypt.hash(password, 10);

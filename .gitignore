@@ -21,3 +21,4 @@ coverage/
 next-env.d.ts
 .pnp.*
 .vercel/
+.claude/settings.local.json
