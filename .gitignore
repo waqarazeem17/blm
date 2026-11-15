@@ -1,24 +1,47 @@
+# Dependencies
 node_modules/
+
+# Next.js build output
 .next/
-data/*.db
-data/*.db-journal
-data/*.db-shm
-data/*.db-wal
+out/
+
+# Local database and study exports (never commit collected data)
+data/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Study / evaluation screenshots (may contain participant or evaluator details)
+screenshots/evaluation-*/
+screenshots/*.zip
+screenshots/ss.zip
+
+# Playwright output
+playwright-report/
+test-results/
+
+# Logs and env
 *.log
 .env*
 !.env.example
-.DS_Store
-playwright-report/
-test-results/
+
+# Tooling caches and OS files
 coverage/
 *.tsbuildinfo
+next-env.d.ts
+.DS_Store
+Thumbs.db
+.pnp.*
+.vercel/
+
+# Temporary and editor files
 *.tmp
 *.temp
 *.bak
 *.swp
 *.orig
 *.patch
-next-env.d.ts
-.pnp.*
-.vercel/
+
+# Local agent settings
 .claude/settings.local.json
