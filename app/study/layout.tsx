@@ -6,6 +6,7 @@ const nav = [
   ['/study/session', 'Participant session'],
   ['/study/heuristic', 'Heuristic evaluation'],
   ['/study/results', 'Results'],
+  ['/study-user', 'User study'],
 ];
 
 export default function StudyLayout({ children }: { children: React.ReactNode }) {

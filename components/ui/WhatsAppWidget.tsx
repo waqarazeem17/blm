@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Send, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { contact } from "@/lib/content";
 
 const QUICK_REPLIES = [
@@ -32,8 +33,11 @@ function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 export default function WhatsAppWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
+
+  if (pathname.startsWith("/console") || pathname.startsWith("/study")) return null;
 
   const handleSend = (e: FormEvent) => {
     e.preventDefault();

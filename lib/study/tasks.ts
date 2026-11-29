@@ -20,9 +20,9 @@ export const STUDY_TASKS: StudyTask[] = [
   {
     id: 'T1',
     title: 'Change User Role',
-    prompt: 'A new user, Malik Wassam, should be a Mentor. Change their role.',
-    alternatePrompt: 'A new user, Ahmed Khan, should be a Mentor. Change their role.',
-    hint: 'Navigate to Users/Personnel Management, find Malik Wassam (not Malik Wassam Shabbir), and change role.',
+    prompt: 'Change Malik Wassam (malik.wassam@blm.trader) to Mentor.',
+    alternatePrompt: 'Change Ahmed Khan (ahmed.khan@blm.trader) to Mentor.',
+    hint: 'Navigate to Users/Personnel Management, find the exact email in the prompt, and change the role to Mentor.',
     successCheck: (state, _answer, targetId) => {
       const user = state.users.find((u) => u.id === (targetId ?? 'u6'));
       return user?.role === 'MENTOR';
@@ -35,8 +35,8 @@ export const STUDY_TASKS: StudyTask[] = [
   {
     id: 'T2',
     title: 'Lock User Account',
-    prompt: 'Find the user with email demo.trader@blm.trader and lock their account.',
-    alternatePrompt: 'Find the user with email fatima.ali@blm.trader and lock their account.',
+    prompt: 'Lock Demo Trader (demo.trader@blm.trader).',
+    alternatePrompt: 'Lock Fatima Ali (fatima.ali@blm.trader).',
     hint: 'Navigate to Users/Personnel Management, search for the email, click lock action.',
     successCheck: (state, _answer, targetId) => {
       const user = state.users.find((u) => u.id === (targetId ?? 'u7'));
@@ -98,11 +98,14 @@ export const STUDY_TASKS: StudyTask[] = [
   {
     id: 'T5',
     title: 'Remove Duplicate Account',
-    prompt: 'There are two "Demo Trader" accounts. Remove the duplicate safely.',
-    hint: 'Identify both Demo Trader accounts, delete the one with no trades (u8, demo.trader2@blm.trader).',
+    prompt: 'Safely remove the zero-trade Demo Trader account (demo.trader2@blm.trader).',
+    hint: 'Compare both Demo Trader accounts and remove the account with no trades: demo.trader2@blm.trader.',
     successCheck: (state, _answer, targetId) => {
       const demoTraders = state.users.filter((u) => u.name === 'Demo Trader');
-      return demoTraders.length === 1 && !state.users.some((u) => u.id === (targetId ?? 'u8'));
+      const target = targetId ?? 'u8';
+      const removedTarget = state.deletedUsers.some((u) => u.id === target && u.name === 'Demo Trader' && u.trades === 0);
+      const retainedAccount = state.users.some((u) => u.id === 'u7' && u.name === 'Demo Trader' && u.trades > 0);
+      return demoTraders.length === 1 && removedTarget && retainedAccount && !state.users.some((u) => u.id === target);
     },
     expectedStepsBaseline: 9,
     expectedStepsConsole: 5,

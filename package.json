@@ -10,7 +10,9 @@
     "verify-seed": "npx tsx scripts/verify-seed.ts",
     "db:seed": "tsx scripts/db-seed.ts",
     "db:reset": "tsx scripts/db-reset.ts",
-    "screenshots": "tsx scripts/capture-screenshots.ts"
+    "screenshots": "tsx scripts/capture-screenshots.ts",
+    "export:user-study": "tsx scripts/export-user-study.ts",
+    "screenshots:user-study": "tsx scripts/screenshot-user-study.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

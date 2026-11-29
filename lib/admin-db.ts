@@ -30,9 +30,24 @@ function replaceMockSeed() {
   sqlite.prepare('INSERT INTO prototype_meta (key,value) VALUES (?,?)').run('aiGrade', '"A"');
 }
 
+function normalizeStudyTaskUsers() {
+  const seedById = new Map(SEED_USERS.map((user) => [user.id, user]));
+  const update = sqlite.prepare(`UPDATE admin_users SET name=?,email=?,role=?,status=?,trades=?,netPnl=?,joined=?,avatarInitials=?,deleted=0 WHERE id=?`);
+  for (const id of ['u6', 'u7', 'u8', 'u9', 'u11']) {
+    const user = seedById.get(id);
+    if (user) update.run(user.name, user.email, user.role, user.status, user.trades, user.netPnl, user.joined, user.avatarInitials, id);
+  }
+  sqlite.prepare('DELETE FROM admin_trades WHERE userId=?').run('u8');
+  sqlite.prepare(`INSERT INTO prototype_meta (key,value) VALUES ('healthOverride','null') ON CONFLICT(key) DO UPDATE SET value='null'`).run();
+}
+
 export function seedPrototypeData(force = false) {
   const count = Number((sqlite.prepare('SELECT COUNT(*) AS count FROM admin_users').get() as { count: number }).count);
-  if (!force && count > 0) return { seeded: false, users: count };
+  if (!force && count > 0) {
+    sqlite.exec('BEGIN IMMEDIATE');
+    try { normalizeStudyTaskUsers(); sqlite.exec('COMMIT'); } catch (error) { sqlite.exec('ROLLBACK'); throw error; }
+    return { seeded: false, users: count, trades: MOCK_TRADES.length };
+  }
   sqlite.exec('BEGIN IMMEDIATE');
   try { replaceMockSeed(); sqlite.exec('COMMIT'); } catch (error) { sqlite.exec('ROLLBACK'); throw error; }
   return { seeded: true, users: SEED_USERS.length, trades: MOCK_TRADES.length };

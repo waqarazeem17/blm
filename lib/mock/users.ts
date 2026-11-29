@@ -81,7 +81,7 @@ function generateUsers(): AdminUser[] {
     }
 
     // Status
-    const status: UserStatus = index % 11 === 0 ? 'LOCKED' : 'ACTIVE';
+    const status: UserStatus = index === 11 ? 'ACTIVE' : index % 11 === 0 ? 'LOCKED' : 'ACTIVE';
 
     // Name
     let name: string;
